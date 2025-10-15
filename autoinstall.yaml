@@ -1,0 +1,46 @@
+#cloud-config
+autoinstall:
+  version: 1
+  identity:
+    hostname: xubuntu
+    username: laboratorium
+    password: "$6$b2yTQ1FyCt0h0FsS$ZLEymPUntxEDbQUkAghCC3e/Dt8APHV2byaJffdx8Ahk0CQsYs0g7SfgyjDxy6i6TkRC61ncy.lV77vzKhbdI/"
+    # password "1234567890" hashed with SHA-512
+
+  ssh:
+    install-server: false
+
+  locale: en_US
+  keyboard:
+    layout: us
+
+  storage:
+    layout:
+      name: lvm
+    erase: true
+    swap:
+      size: auto
+
+  user-data:
+    disable_root: false
+    chpasswd:
+      list: |
+        root:1234567890
+      expire: false
+
+  packages:
+    - firefox
+    - arduino
+
+  late-commands:
+    # Enable automatic login for the user "laboratorium"
+    - curtin in-target --target=/target bash -c "mkdir -p /target/etc/lightdm/lightdm.conf.d"
+    - curtin in-target --target=/target bash -c "echo -e '[Seat:*]\nautologin-user=laboratorium\nautologin-user-timeout=0\nuser-session=xubuntu' > /target/etc/lightdm/lightdm.conf.d/60-autologin.conf"
+
+  apt:
+    preserve_sources_list: false
+    primary:
+      - arches: [amd64]
+        uri: http://archive.ubuntu.com/ubuntu
+
+  updates: all
